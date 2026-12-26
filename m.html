@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>نظام الصلاحيات المختصر</title>
+    <style>
+        body { font-family: Tahoma, sans-serif; padding: 20px; background: #f4f4f4; }
+        .box { background: #fff; padding: 15px; border-radius: 8px; max-width: 500px; margin: auto; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        input, select, button { padding: 8px; margin: 5px 0; width: 100%; box-sizing: border-box; }
+        button { background: #007bff; color: #fff; border: none; cursor: pointer; }
+        .btn-del { background: #dc3545; width: auto; padding: 4px 8px; }
+        .btn-edit { background: #ffc107; color: #000; width: auto; padding: 4px 8px; }
+        .item { display: flex; justify-content: space-between; align-items: center; padding: 8px; border-bottom: 1px solid #ddd; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h3>إدارة البيانات والصلاحيات</h3>
+    
+    <!-- اختيار الصلاحية -->
+    <label>الدور الحالي:</label>
+    <select id="role" onchange="render()">
+        <option value="user">مستخدم عادي (مشاهدة فقط)</option>
+        <option value="admin">مدير (تحكم كامل)</option>
+    </select>
+
+    <!-- نموذج الإضافة (يظهر للمدير فقط) -->
+    <div id="adminControls" class="hidden">
+        <input type="text" id="itemInput" placeholder="أدخل اسم العنصر...">
+        <button onclick="addItem()">إضافة</button>
+    </div>
+
+    <hr>
+    <!-- قائمة البيانات -->
+    <div id="list"></div>
+</div>
+
+<script>
+    let items = ["بيانات أولية 1", "بيانات أولية 2"];
+
+    function render() {
+        const isAdmin = document.getElementById('role').value === 'admin';
+        document.getElementById('adminControls').className = isAdmin ? '' : 'hidden';
+        
+        const list = document.getElementById('list');
+        list.innerHTML = items.map((item, i) => `
+            <div class="item">
+                <span>${item}</span>
+                ${isAdmin ? `
+                    <div>
+                        <button class="btn-edit" onclick="editItem(${i})">تعديل</button>
+                        <button class="btn-del" onclick="delItem(${i})">حذف</button>
+                    </div>
+                ` : ''}
+            </div>
+        `).join('');
+    }
+
+    function addItem() {
+        const val = document.getElementById('itemInput').value.trim();
+        if (val) { items.push(val); document.getElementById('itemInput').value = ''; render(); }
+    }
+
+    function editItem(i) {
+        const newVal = prompt("تعديل العنصر:", items[i]);
+        if (newVal && newVal.trim()) { items[i] = newVal.trim(); render(); }
+    }
+
+    function delItem(i) {
+        if (confirm("هل أنت متأكد من الحذف؟")) { items.splice(i, 1); render(); }
+    }
+
+    render(); // تشغيل أولي
+</script>
+
+</body>
+</html>
